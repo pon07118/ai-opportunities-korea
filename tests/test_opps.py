@@ -123,7 +123,7 @@ class Update(unittest.TestCase):
 
 class Sources(unittest.TestCase):
     def test_korean_title_filter(self):
-        for good in ("2027년 AI 연구자 해외연수 지원 공고", "2027 KRAFTON AI Fellowship Program 5기", "첨단 GPU 활용 지원 사업"):
+        for good in ("2027년 AI 연구자 해외연수 지원 공고", "2027 KRAFTON AI Fellowship Program 5기", "첨단 GPU 활용 지원 사업", "2027년 반도체 소재 신진연구자 지원 공고", "2차원 소재 국제공동연구 공모"):
             self.assertTrue(sources.kr(good), good)
         for bad in ("2027년도 농업과학기술 연구개발사업 공모", "[대학원 입시] 2027학년도 면접 안내", "2027학년도 1학기 국가장학금 신청 안내"):
             self.assertFalse(sources.kr(bad), bad)

@@ -2,11 +2,11 @@
 <html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>AI 연구 지원 프로그램</title>
+<title>AI·반도체 재료 연구 지원 프로그램</title>
 <meta name="claude:search" content="AI 대학원 연구실이 쓸 수 있는 외부 지원 프로그램 목록. API·GPU 크레딧, 연구비, 펠로우십, 상, 학회 여비, 여름학교, 대회를 지위·신청 시기·종류·조건으로 거르고 추천·마감·금액·준비량으로 정렬한다. 별표로 골라 두고 월별 연간 일정도 본다. 기회 목록, 공모 달력, funding tracker.">
 <meta name="description" content="한국에서 낼 수 있는 AI 연구 지원을 모았다. API·GPU 크레딧, 연구비, 펠로우십, 장학금, 상, 학회 여비, 대회를 지위와 마감으로 거른다.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="한국 AI 연구자를 위한 지원 프로그램">
+<meta property="og:title" content="AI·반도체 재료 연구자를 위한 지원 프로그램">
 <meta property="og:description" content="API·GPU 크레딧, 연구비, 펠로우십, 장학금, 상, 학회 여비, 대회를 지위와 마감으로 거른다.">
 <meta property="og:url" content="https://brightjade.github.io/ai-opportunities-korea/">
 <meta property="og:image" content="https://brightjade.github.io/ai-opportunities-korea/preview.png">
@@ -21,7 +21,7 @@
 <body>
 <div class="rh-wrap">
   <header class="head">
-    <h1>AI 연구 지원 프로그램</h1>
+    <h1>AI·반도체 재료 연구 지원 프로그램</h1>
     <button class="rh-theme" type="button" role="switch" aria-checked="false"><span class="rh-theme-track" aria-hidden="true"></span>어두운 화면</button>
     <p>모은 <span id="m-all"></span>건 가운데 <b id="m-now"></b>건을 지금 신청할 수 있다. 지위와 종류로 좁히고, 낼 만한 것은 별표로 골라 둔다.</p>
   </header>
@@ -97,7 +97,7 @@
 {
 const REPO = /*REPO*/;
 const KIND = {credits:["크레딧","a"],compute:["GPU·계산 자원","a"],software:["무료 도구","a"],grant:["연구비","b"],fellowship:["펠로우십·장학금","b"],award:["상","c"],competition:["대회","c"],travel:["학회 여비·봉사","d"],["early-career"]:["신진 연구자 행사","d"],school:["여름학교·교육","d"],service:["심사·운영 역할","e"]};
-const FIELD = {nlp:"NLP",vision:"비전·그래픽스",speech:"음성·오디오",robotics:"로봇",systems:"시스템·하드웨어",security:"보안",software:"DB·네트워크·SW",hci:"HCI",science:"의료·과학",safety:"AI safety",any:"분야 안 가림"};
+const FIELD = {ai4science:"AI for Science",spectroscopy:"분광·측정",materials:"재료·나노",photonics:"광학·포토닉스",semiconductor:"반도체",twod:"2D 재료·TMD",simulation:"계산과학·HPC",vision:"비전·영상",any:"분야 안 가림"};
 const NOAMT = {credits:"크레딧",compute:"GPU 시간",software:"무료 이용",grant:"금액 미정",fellowship:"금액 미정",award:"수상",competition:"상금 확인",travel:"여비·등록비",["early-career"]:"행사 참가",school:"교육",service:"경력"};
 const WHO = [["undergrad","학부"],["masters","석사"],["phd","박사"],["postdoc","포닥"],["faculty","교수"]];
 const WHEN = [["now","지금 신청 가능"],["next","다음 회차"],["shut","불확실·끝남"],["all","모두"]];

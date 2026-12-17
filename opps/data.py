@@ -25,7 +25,7 @@ ENUM = {
     "source": ("official", "list", "secondary", "search-only"),
     "grade": ("a", "b", ""),
 }
-FIELDS = ("nlp", "vision", "speech", "robotics", "systems", "security", "software", "hci", "science", "safety")
+FIELDS = ("ai4science", "spectroscopy", "materials", "photonics", "semiconductor", "twod", "simulation", "vision")
 WHO = ("undergrad", "masters", "phd", "postdoc", "faculty", "lab", "anyone")
 DEFAULTS = {
     "id": "", "name": "", "org": "", "kind": "", "gives": "", "worth": "", "who": [], "who_note": "", "korea": "unclear",
