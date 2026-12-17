@@ -1,4 +1,5 @@
 """data/programs.jsonl로 site/index.html 한 장을 만든다. 검색 결과만 본 것은 페이지에 넣지 않는다."""
+import hashlib
 import html
 import json
 import os
@@ -27,11 +28,15 @@ def run():
     credits = f"다음 목록에서도 가져왔다: {lists}."
     if repo:
         credits += f' 데이터와 코드는 <a href="{repo}" target="_blank" rel="noopener">GitHub</a>에 있다. 빠진 것이나 틀린 것은 이슈로 알린다.'
+    # 비밀번호는 저장소에 적지 않고 배포할 때 SITE_PASSWORD로 받는다. 없으면 잠금 없이 만든다
+    password, salt = os.environ.get("SITE_PASSWORD", ""), "ai-opportunities"
+    gate = {"salt": salt, "hash": hashlib.sha256(f"{salt}:{password}".encode()).hexdigest()} if password else None
     parts = {
         "/*CSS*/": (data.ROOT / "site/style.css").read_text(encoding="utf-8"),
         "/*DATE*/": max(r["checked"] for r in rows),
         "/*CREDITS*/": credits,
         "/*REPO*/": json.dumps(repo),
+        "/*GATE*/": json.dumps(gate),
         "/*DATA*/": json.dumps(shown, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
     }
     page = (data.ROOT / "site/template.html").read_text(encoding="utf-8")

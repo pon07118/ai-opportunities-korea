@@ -163,3 +163,23 @@ h3.group small { font: 400 13px/1.4 var(--font-text); color: var(--ink-3); }
   .star { width: 40px; height: 40px; }
   .months { gap: 2px; } .months .m, .months .n { font-size: 11px; } .months .col { height: 110px; }
 }
+
+/* 잠금 화면과 아이디, 별표 옮기기 */
+[data-locked] .rh-wrap { display: none; }
+.gate { display: grid; gap: var(--space-2); max-width: 360px; margin: 12vh auto 0; padding: var(--space-5); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-l); }
+.gate[hidden] { display: none; }
+.gate h1 { margin: 0; font-size: 22px; }
+.gate p { margin: 0 0 var(--space-2); font-size: 14px; color: var(--ink-2); }
+.gate label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.gate .rh-input { flex: none; min-height: 40px; }
+.gate .gate-err { min-height: 1.4em; margin: 0; color: var(--alert); }
+.gate button, .move button { min-height: 40px; padding: 0 var(--space-4); font-family: var(--font-text); font-size: 14px; font-weight: 600; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: var(--radius-s); cursor: pointer; }
+.me { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.head .me + .move, .head .move { flex: 1 0 100%; }
+.head .rh-theme { order: 2; } .head .me { order: 1; } .head .move { order: 3; } .head > p { order: 4; }
+.move { padding: var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-m); }
+.move[hidden] { display: none; }
+.move p { flex: none; margin: 0 0 var(--space-2); font-size: 13px; color: var(--ink-2); }
+.move p:last-child { min-height: 1.4em; margin: var(--space-2) 0 0; }
+.move div { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.move button { min-height: 34px; padding: 0 var(--space-3); font-size: 13px; }

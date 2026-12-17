@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI·반도체 재료 연구자를 위한 지원 프로그램">
 <meta property="og:description" content="API·GPU 크레딧, 연구비, 펠로우십, 장학금, 상, 학회 여비, 대회를 지위와 마감으로 거른다.">
-<meta property="og:url" content="https://brightjade.github.io/ai-opportunities-korea/">
-<meta property="og:image" content="https://brightjade.github.io/ai-opportunities-korea/preview.png">
+<meta property="og:url" content="https://pon07118.github.io/ai-opportunities-korea/">
+<meta property="og:image" content="https://pon07118.github.io/ai-opportunities-korea/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -19,10 +19,24 @@
 <style>/*CSS*/</style>
 </head>
 <body>
+<form class="gate" id="gate" hidden>
+  <h1>AI·반도체 재료 연구 지원 프로그램</h1>
+  <p>아이디는 각자 정해서 쓴다. 별표는 아이디마다 따로 저장된다.</p>
+  <label for="g-id">아이디</label><input class="rh-input" id="g-id" autocomplete="username" maxlength="20" required>
+  <label for="g-pw">비밀번호</label><input class="rh-input" id="g-pw" type="password" autocomplete="current-password" required>
+  <p class="gate-err" id="g-err" role="alert"></p>
+  <button type="submit">들어가기</button>
+</form>
 <div class="rh-wrap">
   <header class="head">
     <h1>AI·반도체 재료 연구 지원 프로그램</h1>
     <button class="rh-theme" type="button" role="switch" aria-checked="false"><span class="rh-theme-track" aria-hidden="true"></span>어두운 화면</button>
+    <div class="me" id="me"><b id="me-id"></b><button class="link" type="button" id="me-out" hidden>나가기</button><button class="link" type="button" id="me-move" aria-expanded="false" aria-controls="move">별표 옮기기</button></div>
+    <div class="move" id="move" hidden>
+      <p>다른 기기나 브라우저로 별표를 옮긴다. 여기서 코드를 복사해, 옮길 곳의 같은 칸에 붙여 넣고 가져오기를 누른다.</p>
+      <div><input class="rh-input" id="mv-code" aria-label="별표 코드" placeholder="별표 코드"><button type="button" id="mv-copy">내 코드 복사</button><button type="button" id="mv-load">가져오기</button></div>
+      <p id="mv-msg" role="status"></p>
+    </div>
     <p>모은 <span id="m-all"></span>건 가운데 <b id="m-now"></b>건을 지금 신청할 수 있다. 지위와 종류로 좁히고, 낼 만한 것은 별표로 골라 둔다.</p>
   </header>
   <div class="bar">
@@ -177,7 +191,29 @@ for (const r of D) {
 /* 저장: 거르기 선택과 별표는 이 브라우저에만 남는다 */
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const old = load("opportunities-filter", {});
+/* 잠금: 배포할 때 비밀번호를 정했으면 아이디와 비밀번호를 묻는다. 가벼운 잠금이다(저장소가 공개면 데이터는 거기서 보인다) */
+const GATE = /*GATE*/;
+const who = load("opportunities-user", null);
+const USER = !GATE ? "" : who && who.h === GATE.hash && who.id ? who.id : null;
+const KEY = k => USER ? `${k}:${USER}` : k;
+if (USER === null) {
+  document.documentElement.dataset.locked = "";
+  $("gate").hidden = false;
+  $("gate").addEventListener("submit", async e => {
+    e.preventDefault();
+    const id = $("g-id").value.trim().toLowerCase();
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(GATE.salt + ":" + $("g-pw").value));
+    const h = [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
+    if (!id) $("g-err").textContent = "아이디를 적는다.";
+    else if (h !== GATE.hash) $("g-err").textContent = "비밀번호가 맞지 않는다.";
+    else { save("opportunities-user", {id, h}); location.reload(); }
+  });
+}
+if (USER) {   /* 잠금을 걸기 전에 이 브라우저에 쳐 둔 별표는 처음 들어온 아이디가 이어받는다 */
+  try { for (const k of ["opportunities-marks", "opportunities-filter"]) if (localStorage.getItem(k) && !localStorage.getItem(KEY(k))) { localStorage.setItem(KEY(k), localStorage.getItem(k)); localStorage.removeItem(k); } } catch (e) {}
+  $("me-id").textContent = USER; $("me-out").hidden = false;
+}
+const old = load(KEY("opportunities-filter"), {});
 const ids = a => a.map(x => x[0]);
 const F = {
   who: [].concat(old.who || []).filter(k => ids(WHO).includes(k)),
@@ -187,7 +223,7 @@ const F = {
   only: (old.only || []).filter(k => ids(ONLY).includes(k)),
   no: old.no === true || old.kr === false,
   sort: ids(SORT).includes(old.sort) ? old.sort : "rec"};
-const mark = load("opportunities-marks", {});   /* id: 1 별표, -1 숨김 */
+const mark = load(KEY("opportunities-marks"), {});   /* id: 1 별표, -1 숨김 */
 try { $("f-q").value = sessionStorage.getItem("opportunities-q") || ""; } catch (e) {}
 const PAGE = 40;
 let shown = PAGE;
@@ -312,7 +348,7 @@ function draw() {
     $("months").innerHTML = rows.map(m => { const fix = m.rs.filter(x => x.s.fixed).length, rest = m.rs.length - fix; return `<a href="#year" data-m="${m.key}" aria-label="${m.y}년 ${m.m}월 ${m.rs.length}건"><span class="col"><span class="n">${m.rs.length}</span><span class="est" style="height:${rest / max * 82}%"></span><span class="fix" style="height:${fix / max * 82}%"></span></span><span class="m">${m.m}월</span></a>`; }).join("");
     $("year-list").innerHTML = rows.filter(m => m.rs.length).map(m => group(`${m.y}년 ${m.m}월`, m.rs.length, "m" + m.key) + list(m.rs, x => item(x.r, x.s))).join("") || empty(q);
   }
-  save("opportunities-filter", F);
+  save(KEY("opportunities-filter"), F);
 }
 
 function set(g, k) {
@@ -323,7 +359,7 @@ function set(g, k) {
     F[g] = F[g].includes(k) ? F[g].filter(x => x !== k) : [...F[g], k];
     if (k === "domestic" || k === "abroad") F.only = F.only.filter(x => x === k || x !== "domestic" && x !== "abroad");
   } else if (g === "no") F.no = !F.no;
-  else if (g === "unhide") { for (const id in mark) if (mark[id] === -1) delete mark[id]; save("opportunities-marks", mark); }
+  else if (g === "unhide") { for (const id in mark) if (mark[id] === -1) delete mark[id]; save(KEY("opportunities-marks"), mark); }
   else if (g === "wide") Object.assign(F, {who: [], when: "all", kind: [], field: [], only: [], no: true});
   else if (g === "reset") { Object.assign(F, {who: [], when: "now", kind: [], field: [], only: [], no: false}); $("f-q").value = ""; }
   shown = PAGE;
@@ -340,13 +376,32 @@ document.addEventListener("click", e => {
     return;
   }
   if (b.id === "more") { shown += PAGE; draw(); return; }
+  if (b.id === "me-out") { try { localStorage.removeItem("opportunities-user"); } catch (e) {} location.reload(); return; }
+  if (b.id === "me-move") { $("move").hidden = !$("move").hidden; b.setAttribute("aria-expanded", !$("move").hidden); return; }
+  if (b.id === "mv-copy") {
+    const code = btoa(JSON.stringify(mark));
+    $("mv-code").value = code; $("mv-code").select();
+    const n = Object.values(mark).filter(v => v === 1).length;
+    (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => $("mv-msg").textContent = `별표 ${n}건을 담은 코드를 복사했다.`, () => $("mv-msg").textContent = `별표 ${n}건을 담은 코드다. 칸의 글을 복사한다.`);
+    return;
+  }
+  if (b.id === "mv-load") {
+    let got = null;
+    try { got = JSON.parse(atob($("mv-code").value.trim())); } catch (e) {}
+    const known = new Set(D.map(r => r.id)), ok = got && typeof got === "object" ? Object.entries(got).filter(([k, v]) => known.has(k) && (v === 1 || v === -1)) : [];
+    if (!ok.length) { $("mv-msg").textContent = "코드를 읽지 못했다. 전체를 다시 복사해 붙여 넣는다."; return; }
+    for (const [k, v] of ok) mark[k] = v;
+    save(KEY("opportunities-marks"), mark);
+    $("mv-msg").textContent = `별표 ${ok.filter(x => x[1] === 1).length}건을 가져왔다.`;
+    draw(); return;
+  }
   if (b.id === "fopen") { b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true"); return; }
   const li = b.closest(".item"), id = li?.dataset.id;
   if (b.dataset.act === "more") { const box = li.querySelector(".more"); box.hidden = !box.hidden; b.setAttribute("aria-expanded", !box.hidden); b.textContent = box.hidden ? "자세히" : "접기"; }
   if (b.dataset.act === "star" || b.dataset.act === "hide") {
     const to = b.dataset.act === "star" ? 1 : -1;
     if (mark[id] === to) delete mark[id]; else mark[id] = to;
-    save("opportunities-marks", mark);
+    save(KEY("opportunities-marks"), mark);
     if (to === 1 && view() !== "saved") { b.setAttribute("aria-pressed", mark[id] === 1); b.textContent = mark[id] === 1 ? "★" : "☆"; $("n-saved").textContent = D.filter(r => mark[r.id] === 1).length || ""; }
     else draw();
   }
