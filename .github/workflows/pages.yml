@@ -29,6 +29,7 @@ jobs:
       - run: python3 -m opps build && mkdir -p public && cp site/index.html site/preview.png public/
         env:
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
