@@ -11,7 +11,7 @@ photonics | SPIE Photonics West | https://spie.org/conferences-and-exhibitions/p
 photonics | 한국광학회 | https://www.osk.or.kr/
 semiconductor | IEDM | https://www.ieee-iedm.org/
 semiconductor | VLSI Symposium | https://www.vlsisymposium.org/
-semiconductor | 한국반도체학술대회 | https://kcs.cosar.or.kr/
+semiconductor | 한국반도체학술대회 | http://kcs.cosar.or.kr/{yyyy}/index.jsp
 vision | CVPR | https://cvpr.thecvf.com/Conferences/{yyyy}
 vision | ICCV | https://iccv.thecvf.com/Conferences/{yyyy}
 vision | ECCV | https://eccv.ecva.net/Conferences/{yyyy}
