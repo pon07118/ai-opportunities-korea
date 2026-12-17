@@ -38,7 +38,7 @@
       <button class="fopen" type="button" id="fopen" aria-expanded="false" aria-controls="fbody"><span id="fopen-t">거르기</span></button>
       <div class="fbody" id="fbody">
         <div>
-          <fieldset><legend>지위</legend><div class="whos" id="f-who"></div></fieldset>
+          <fieldset><legend>지위 (여러 개 가능)</legend><div class="whos" id="f-who"></div></fieldset>
           <fieldset id="box-when"><legend>신청 시기</legend><div id="f-when"></div></fieldset>
         </div>
         <fieldset><legend>종류 (여러 개 가능)</legend><div id="f-kind"></div></fieldset>
@@ -180,7 +180,7 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const old = load("opportunities-filter", {});
 const ids = a => a.map(x => x[0]);
 const F = {
-  who: ids(WHO).includes(old.who) ? old.who : "",
+  who: [].concat(old.who || []).filter(k => ids(WHO).includes(k)),
   when: ids(WHEN).includes(old.when) ? old.when : "now",
   kind: (old.kind || []).filter(k => KIND[k]),
   field: (old.field || (old.only || []).filter(k => k === "safety")).filter(k => FIELD[k]),
@@ -250,7 +250,7 @@ const view = () => ["saved", "year"].find(v => location.hash === "#" + v) || "li
 const words = () => $("f-q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 /* skip에 적은 축은 빼고 거른다. 그 축의 건수를 셀 때 쓴다. */
 function pass(r, q, skip) {
-  return (skip === "who" || !F.who || r.for(F.who))
+  return (skip === "who" || !F.who.length || F.who.some(w => r.for(w)))
     && (view() === "year" ? r.slots.length > 0 : skip === "when" || F.when === "all" || r.state === F.when)
     && (skip === "kind" || !F.kind.length || F.kind.includes(r.kind))
     && (skip === "field" || !F.field.length || r.fields.some(f => F.field.includes(f)))
@@ -271,7 +271,7 @@ function draw() {
   $("side").hidden = $("controls").hidden = v === "saved";
   $("layout").classList.toggle("wide", v === "saved");
   $("box-when").hidden = $("sorts").hidden = v === "year";
-  $("f-who").innerHTML = [["", "전체"], ...WHO].map(([k, t]) => `<button type="button" data-g="who" data-k="${k}" aria-pressed="${F.who === k}">${t}</button>`).join("");
+  $("f-who").innerHTML = [["", "전체"], ...WHO].map(([k, t]) => `<button type="button" data-g="who" data-k="${k}" aria-pressed="${k ? F.who.includes(k) : !F.who.length}">${t}</button>`).join("");
   $("f-when").innerHTML = WHEN.map(([k, t]) => opt("when", k, t, count("when", r => k === "all" || r.state === k), F.when === k)).join("");
   $("f-kind").innerHTML = Object.entries(KIND).map(([k, [t, c]]) => opt("kind", k, t, count("kind", r => r.kind === k), F.kind.includes(k), c)).join("");
   $("f-field").innerHTML = Object.entries(FIELD).map(([k, t]) => opt("field", k, t, count("field", r => r.fields.includes(k)), F.field.includes(k))).join("");
@@ -282,7 +282,7 @@ function draw() {
   const R = D.filter(r => pass(r, q));
   const chips = [];
   const chip = (g, k, t) => chips.push(`<button class="chip" type="button" data-g="${g}" data-k="${k}" data-off aria-label="${t} 거르기 빼기">${t}</button>`);
-  if (F.who) chip("who", "", WHO.find(x => x[0] === F.who)[1]);
+  F.who.forEach(k => chip("who", k, WHO.find(x => x[0] === k)[1]));
   if (v !== "year" && F.when !== "all") chip("when", "all", WHEN.find(x => x[0] === F.when)[1]);
   F.kind.forEach(k => chip("kind", k, KIND[k][0]));
   F.field.forEach(k => chip("field", k, FIELD[k]));
@@ -316,15 +316,16 @@ function draw() {
 }
 
 function set(g, k) {
-  if (g === "who" || g === "sort") F[g] = k;
+  if (g === "sort") F.sort = k;
+  else if (g === "who") F.who = !k ? [] : F.who.includes(k) ? F.who.filter(x => x !== k) : [...F.who, k];
   else if (g === "when") F.when = k;
   else if (g === "kind" || g === "only" || g === "field") {
     F[g] = F[g].includes(k) ? F[g].filter(x => x !== k) : [...F[g], k];
     if (k === "domestic" || k === "abroad") F.only = F.only.filter(x => x === k || x !== "domestic" && x !== "abroad");
   } else if (g === "no") F.no = !F.no;
   else if (g === "unhide") { for (const id in mark) if (mark[id] === -1) delete mark[id]; save("opportunities-marks", mark); }
-  else if (g === "wide") Object.assign(F, {who: "", when: "all", kind: [], field: [], only: [], no: true});
-  else if (g === "reset") { Object.assign(F, {who: "", when: "now", kind: [], field: [], only: [], no: false}); $("f-q").value = ""; }
+  else if (g === "wide") Object.assign(F, {who: [], when: "all", kind: [], field: [], only: [], no: true});
+  else if (g === "reset") { Object.assign(F, {who: [], when: "now", kind: [], field: [], only: [], no: false}); $("f-q").value = ""; }
   shown = PAGE;
   draw();
 }
